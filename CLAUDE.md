@@ -115,3 +115,7 @@ Codecov.
 Add real docs here as the project grows past what these two files can hold on their own (e.g. an
 API contract, an architecture decision log, an operational runbook) — this section exists so
 that pattern has an obvious place to start rather than being invented under time pressure later.
+
+## File size
+
+No source or test file may pass 1200 code lines (blank and comment-only lines excluded; tests count). Files already over the limit are recorded in `.filelength-baseline.json` and may only shrink: put new code in a sibling file and never raise a baseline entry. After splitting a baselined file, run `filelength -update` (install a [release](https://github.com/s3ntin3l8/filelength/releases), or `go run github.com/s3ntin3l8/filelength/cmd/filelength@v0.2.0 -update`). The check runs as the `filelength` pre-commit hook and as the `file-length` CI job, which also refuses an added or raised baseline entry. A new project starts with an empty baseline; keep it that way.
