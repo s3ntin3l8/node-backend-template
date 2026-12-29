@@ -19,6 +19,10 @@ export class EncryptionService {
       // Reject any other length here, at startup. Truncating a longer key would
       // make a "rotated" key with the same first 32 bytes a silent no-op, and a
       // short one would only fail at the first encrypt.
+      // Buffer.from() skips characters outside the alphabet, so check those too.
+      if (!/^[A-Za-z0-9+/_-]+=*$/.test(opts.key)) {
+        throw new Error("DB_ENCRYPTION_KEY is not valid base64url");
+      }
       const decoded = Buffer.from(opts.key, "base64url");
       if (decoded.length !== KEY_BYTES) {
         throw new Error(

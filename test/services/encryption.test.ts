@@ -39,6 +39,18 @@ describe("EncryptionService", () => {
     }
   });
 
+  it("rejects a key with characters outside the alphabet", () => {
+    const key = Buffer.alloc(32, 1).toString("base64url");
+    expect(() => new EncryptionService({ key: `${key.slice(0, 5)}!${key.slice(5)}` })).toThrow(
+      /not valid base64url/,
+    );
+  });
+
+  it("accepts standard base64 with padding", () => {
+    const key = Buffer.alloc(32, 0xfb).toString("base64");
+    expect(new EncryptionService({ key }).isEnabled).toBe(true);
+  });
+
   describe("when encryption is disabled (empty key)", () => {
     const svc = new EncryptionService({ key: "" });
 

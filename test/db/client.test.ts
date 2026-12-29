@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { sql } from "drizzle-orm";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { closeDb, ensureDb } from "../../src/db/client.js";
 
 /** Writes a drizzle migrations folder holding `migrations`, one file each. */
@@ -23,7 +23,11 @@ function writeMigrations(folder: string, migrations: string[]) {
 }
 
 describe("ensureDb", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "db-client-test-"));
+  let dir: string;
+
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "db-client-test-"));
+  });
 
   afterEach(() => {
     closeDb();
