@@ -5,6 +5,7 @@ describe("security plugin", () => {
   afterEach(() => {
     delete process.env.RATE_LIMIT_MAX;
     delete process.env.CORS_ORIGIN;
+    delete process.env.TRUST_PROXY;
   });
 
   it("sets security headers from helmet", async () => {
@@ -26,6 +27,42 @@ describe("security plugin", () => {
     expect(first.statusCode).toBe(200);
     expect(second.statusCode).toBe(200);
     expect(third.statusCode).toBe(429);
+    await app.close();
+  });
+
+  it("rate-limits per client behind a trusted proxy", async () => {
+    process.env.RATE_LIMIT_MAX = "1";
+    process.env.TRUST_PROXY = "127.0.0.1";
+    const app = await buildApp();
+    const from = (ip: string) =>
+      app.inject({ method: "GET", url: "/health", headers: { "x-forwarded-for": ip } });
+
+    expect((await from("203.0.113.1")).statusCode).toBe(200);
+    expect((await from("203.0.113.2")).statusCode).toBe(200);
+    expect((await from("203.0.113.1")).statusCode).toBe(429);
+    await app.close();
+  });
+
+  it("ignores X-Forwarded-For by default", async () => {
+    process.env.RATE_LIMIT_MAX = "1";
+    const app = await buildApp();
+    const from = (ip: string) =>
+      app.inject({ method: "GET", url: "/health", headers: { "x-forwarded-for": ip } });
+
+    expect((await from("203.0.113.1")).statusCode).toBe(200);
+    expect((await from("203.0.113.2")).statusCode).toBe(429);
+    await app.close();
+  });
+
+  it("allows a DELETE preflight from an allowlisted origin", async () => {
+    process.env.CORS_ORIGIN = "https://app.example.com";
+    const app = await buildApp();
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/users",
+      headers: { origin: "https://app.example.com", "access-control-request-method": "DELETE" },
+    });
+    expect(res.headers["access-control-allow-methods"]).toContain("DELETE");
     await app.close();
   });
 

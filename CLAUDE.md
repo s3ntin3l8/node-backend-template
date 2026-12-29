@@ -64,13 +64,21 @@ edits) and `npm run db:seed`.
 ## Key invariants
 
 Rules a change to this repo should not silently break, with the reasoning behind each — add to
-this list as the codebase grows past "starter template." It's intentionally short today.
+this list as the codebase grows past "starter template." It's intentionally short today:
+
+- **Migrations run with foreign keys off** (`ensureDb()`). Drizzle wraps them in one transaction,
+  where the `PRAGMA foreign_keys=OFF` of a generated table rebuild does nothing, so its
+  `DROP TABLE` would cascade into referencing tables and delete their rows.
+- **`DB_ENCRYPTION_KEY` must decode to exactly 32 bytes**, or the app does not start. Never
+  truncate or pad it: a rotated key could silently equal the old one.
+- **Set `TRUST_PROXY` behind a reverse proxy.** Otherwise every client counts against one rate
+  limit, the proxy's. It is read when Fastify is constructed, so it is not in `app.config`.
 
 ## CI/CD — uses centralized reusable workflows
 
 Workflows here are **callers** of `s3ntin3l8/.github/.github/workflows/*.yml@main`:
 `ci-cd.yml` (ci-node + docker-publish), `codeql.yml`, `dependency-review.yml`,
-`release-please.yml`, `ghcr-cleanup.yml`, `hermes.yml` (AI PR review).
+`release-please.yml`, `ghcr-cleanup.yml`, `actions-cache-prune.yml`, `hermes.yml` (AI PR review).
 
 **The #1 thing to get right:** a caller job that invokes a reusable workflow needing
 write scopes **must declare a `permissions:` block** — the default `GITHUB_TOKEN` is

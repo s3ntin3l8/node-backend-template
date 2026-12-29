@@ -8,7 +8,13 @@ data/
 .env.*
 !.env.example
 
+*.tsbuildinfo
+
 /tmp/
+
+# Host-specific compose override (docker compose merges it in automatically)
+docker-compose.override.yml
+compose.override.yaml
 
 # Developer worktrees (per AGENTS.md make wt convention)
 .wt/
@@ -16,3 +22,7 @@ data/
 # Agent workspace / superpowers plans scratch
 docs/superpowers/
 
+# Claude Code local state (settings.json and hooks/ are tracked)
+.claude/plans/
+.claude/worktrees/
+.claude/settings.local.json

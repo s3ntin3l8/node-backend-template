@@ -22,5 +22,7 @@ export const securityPlugin = fp(async (app: FastifyInstance) => {
 
   await app.register(cors, {
     origin: allowlist.length > 0 ? allowlist : false,
+    // The default is GET,HEAD,POST, which fails the preflight of any other method.
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
   });
 });

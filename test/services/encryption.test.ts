@@ -32,6 +32,13 @@ describe("EncryptionService", () => {
     });
   });
 
+  it("rejects a key that is not exactly 32 bytes", () => {
+    for (const bytes of [16, 31, 33, 64]) {
+      const key = Buffer.alloc(bytes, 1).toString("base64url");
+      expect(() => new EncryptionService({ key })).toThrow(/exactly 32 bytes/);
+    }
+  });
+
   describe("when encryption is disabled (empty key)", () => {
     const svc = new EncryptionService({ key: "" });
 

@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import sensible from "@fastify/sensible";
 import { envPlugin } from "./plugins/env.js";
+import { parseTrustProxy } from "./trust-proxy.js";
 import { loggingPlugin } from "./plugins/logging.js";
 import { securityPlugin } from "./plugins/security.js";
 import { dbPlugin } from "./plugins/db.js";
@@ -13,6 +14,8 @@ export async function buildApp() {
     logger: {
       level: process.env.LOG_LEVEL || "info",
     },
+    // Fixed at construction, before the env plugin runs, so read from process.env.
+    trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   });
 
   await app.register(envPlugin);

@@ -44,6 +44,7 @@ All config is validated at startup by `@fastify/env` (see `src/plugins/env.ts`).
 | `DATABASE_URL`      | `file:./data/app.db` | SQLite `file:` URL                                    |
 | `DB_ENCRYPTION_KEY` | _(empty)_          | base64url 32-byte key; enables encryption-at-rest       |
 | `CORS_ORIGIN`       | _(empty)_          | comma-separated allowlist; empty disables CORS          |
+| `TRUST_PROXY`       | _(empty)_          | trusted proxy IPs/CIDRs or hop count; set it behind a reverse proxy, or all clients share one rate limit |
 | `RATE_LIMIT_MAX`    | `100`              | max requests per window                                 |
 | `RATE_LIMIT_WINDOW` | `1 minute`         | rate-limit window                                       |
 

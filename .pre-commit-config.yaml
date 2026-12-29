@@ -10,9 +10,12 @@ repos:
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
+        exclude: ^drizzle/ # generated
       - id: check-yaml
       - id: check-json
       - id: check-merge-conflict
+      # Branch and open a PR instead of committing to main.
+      - id: no-commit-to-branch
 
   - repo: local
     hooks:
@@ -20,7 +23,7 @@ repos:
         name: eslint
         entry: npm run lint
         language: system
-        types: [ts, tsx, javascript, jsx]
+        types_or: [ts, tsx, javascript, jsx]
         pass_filenames: false
         stages: [pre-commit]
 
@@ -28,7 +31,7 @@ repos:
         name: typecheck
         entry: npm run typecheck
         language: system
-        types: [ts, tsx]
+        types_or: [ts, tsx]
         pass_filenames: false
         stages: [pre-push]
 
@@ -36,7 +39,7 @@ repos:
         name: vitest (unit tests)
         entry: npm run test
         language: system
-        types: [ts, tsx, javascript, jsx]
+        types_or: [ts, tsx, javascript, jsx]
         pass_filenames: false
         stages: [pre-push]
 
