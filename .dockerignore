@@ -4,6 +4,9 @@ coverage
 data
 .git
 .github
+.claude
+.wt
+.mullion-worktrees
 .vitest-cache
 *.db
 .env

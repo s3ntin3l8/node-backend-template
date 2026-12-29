@@ -17,6 +17,7 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["dist/", "node_modules/", "drizzle/", "coverage/"],
+    // .wt/ and .claude/worktrees/ hold full checkouts of this repo.
+    ignores: ["dist/", "node_modules/", "drizzle/", "coverage/", ".wt/", ".claude/worktrees/"],
   },
 );

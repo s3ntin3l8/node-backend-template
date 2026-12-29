@@ -1,6 +1,10 @@
+import { existsSync } from "node:fs";
 import { buildApp } from "./app.js";
 
 async function start() {
+  // LOG_LEVEL and TRUST_PROXY are read before the env plugin loads .env.
+  if (existsSync(".env")) process.loadEnvFile(".env");
+
   const app = await buildApp();
 
   // Close the server (and DB via the onClose hook) on termination signals.
@@ -29,4 +33,8 @@ async function start() {
   }
 }
 
-start();
+start().catch((err) => {
+  // buildApp() failed (bad config, failed migration): there is no app.log yet.
+  console.error(err);
+  process.exit(1);
+});

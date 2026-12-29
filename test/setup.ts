@@ -15,5 +15,7 @@ const tmpDb = path.join(
 process.env.DATABASE_URL = `file:${tmpDb}`;
 
 afterAll(() => {
-  fs.rmSync(tmpDb, { force: true });
+  for (const suffix of ["", "-wal", "-shm"]) {
+    fs.rmSync(`${tmpDb}${suffix}`, { force: true });
+  }
 });

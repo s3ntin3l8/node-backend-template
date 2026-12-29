@@ -20,6 +20,10 @@ export function getDb(databaseUrl?: string) {
   }
 
   sqliteInstance = new Database(dbPath);
+  // WAL lets readers proceed while a write is in progress; NORMAL is safe with
+  // WAL (an OS crash can lose the last commit, never corrupt the file).
+  sqliteInstance.pragma("journal_mode = WAL");
+  sqliteInstance.pragma("synchronous = NORMAL");
   dbInstance = drizzle(sqliteInstance, { schema });
 
   return dbInstance;
@@ -33,9 +37,22 @@ export function closeDb() {
   dbInstance = null;
 }
 
-export function ensureDb(databaseUrl?: string) {
+/**
+ * Opens the database and applies pending migrations.
+ *
+ * Foreign keys are off while migrating. Drizzle runs all migrations in one
+ * transaction, where SQLite ignores the `PRAGMA foreign_keys=OFF` of a
+ * generated table rebuild, so its `DROP TABLE` would fire `ON DELETE CASCADE`
+ * and delete the rows of referencing tables.
+ */
+export function ensureDb(databaseUrl?: string, migrationsFolder = path.resolve("drizzle")) {
   const db = getDb(databaseUrl);
-  const migrationsFolder = path.resolve("drizzle");
-  migrate(db, { migrationsFolder });
+  const sqlite = sqliteInstance!;
+  sqlite.pragma("foreign_keys = OFF");
+  try {
+    migrate(db, { migrationsFolder });
+  } finally {
+    sqlite.pragma("foreign_keys = ON");
+  }
   return db;
 }
